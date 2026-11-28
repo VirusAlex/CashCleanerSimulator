@@ -16,7 +16,7 @@ const INFINITY = 1000000000;
 // turns them on (the "NEW CURRENCIES" panel), bills only (the mod adds no coins)
 const BASE_CURRENCIES = ['USD', 'EUR', 'JPY', 'GBP'];
 const MOD_CURRENCIES = ['RUB', 'UAH', 'BYN', 'PLN', 'AMD', 'KZT'];
-const MOD_URL = 'https://www.nexusmods.com/games/cashcleanersimulator/mods/201';
+const MOD_URL = 'https://www.nexusmods.com/cashcleanersimulator/mods/201';
 
 // Currency denominations (banknotes)
 const CURRENCIES = {

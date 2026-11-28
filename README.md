@@ -17,7 +17,7 @@ The algorithm tries to maximize full blocks (30 bundles = 3,000 bills), then fil
 ### Features
 
 - **4 currencies**: 🇺🇸 USD, 🇪🇺 EUR, 🇯🇵 JPY, 🇬🇧 GBP with proper denominations and color coding
-- **New currencies** (optional, bills only): 🇷🇺 RUB, 🇺🇦 UAH, 🇧🇾 BYN, 🇵🇱 PLN, 🇦🇲 AMD, 🇰🇿 KZT from the [More Currencies and Performance](https://www.nexusmods.com/games/cashcleanersimulator/mods/201) mod, turned on under "NEW CURRENCIES !!!"
+- **New currencies** (optional, bills only): 🇷🇺 RUB, 🇺🇦 UAH, 🇧🇾 BYN, 🇵🇱 PLN, 🇦🇲 AMD, 🇰🇿 KZT from the [More Currencies and Performance](https://www.nexusmods.com/cashcleanersimulator/mods/201) mod, turned on under "NEW CURRENCIES !!!"
 - **Bills and coins**: Toggle between banknote and coin asset types
 - **Stock management**: Enter your stock per denomination as bundles or individual bills; balances update when you execute orders
 - **Multiple variants**: Several packing options ranked by compactness — pick the one that fits
@@ -48,7 +48,7 @@ Open the [live demo](https://virusalex.github.io/CashCleanerSimulator/) or clone
 ### Возможности
 
 - **4 валюты**: 🇺🇸 USD, 🇪🇺 EUR, 🇯🇵 JPY, 🇬🇧 GBP с реальными номиналами и цветовой маркировкой
-- **Новые валюты** (по желанию, только купюры): 🇷🇺 RUB, 🇺🇦 UAH, 🇧🇾 BYN, 🇵🇱 PLN, 🇦🇲 AMD, 🇰🇿 KZT из мода [More Currencies and Performance](https://www.nexusmods.com/games/cashcleanersimulator/mods/201), включаются под плашкой "NEW CURRENCIES !!!"
+- **Новые валюты** (по желанию, только купюры): 🇷🇺 RUB, 🇺🇦 UAH, 🇧🇾 BYN, 🇵🇱 PLN, 🇦🇲 AMD, 🇰🇿 KZT из мода [More Currencies and Performance](https://www.nexusmods.com/cashcleanersimulator/mods/201), включаются под плашкой "NEW CURRENCIES !!!"
 - **Купюры и монеты**: Переключение между типами активов
 - **Учёт остатков**: Остатки склада по номиналам — в пачках или поштучно; обновляются при выполнении заказов
 - **Несколько вариантов**: Раскладки отсортированы по компактности — выбирайте подходящую
