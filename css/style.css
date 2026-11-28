@@ -26,8 +26,29 @@
     box-sizing: border-box;
 }
 
+/* The Belarusian ruble sign (U+20C5) is in no system font: the glyph the "More Currencies and Performance" mod draws
+   into the game's Roboto, alone (fonts/byn-sign-*.woff, Roboto's Apache 2.0 license) */
+@font-face {
+    font-family: 'BYN Sign';
+    src: url('../fonts/byn-sign-regular.woff') format('woff');
+    font-weight: 100 500;
+    unicode-range: U+20C5;
+}
+
+@font-face {
+    font-family: 'BYN Sign';
+    src: url('../fonts/byn-sign-bold.woff') format('woff');
+    font-weight: 600 900;
+    unicode-range: U+20C5;
+}
+
+/* where the font is not the page's (buttons use the browser's own): the sign alone */
+.byn-sign {
+    font-family: 'BYN Sign', sans-serif;
+}
+
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'BYN Sign', sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     background-size: cover;
     background-position: center;
@@ -2328,4 +2349,467 @@ body[data-theme="dark"] .lang-btn.active {
     color: #0d0a1f;
     border-color: var(--neon-uv);
     box-shadow: 0 0 14px rgba(168, 85, 247, 0.6);
+}
+
+/* ===== New currencies (the "More Currencies and Performance" mod) ===== */
+
+/* Backgrounds: their bills under the UV lamp, made from the mod's textures */
+body.currency-rub, body.currency-pln, body.currency-amd,
+body.currency-kzt, body.currency-uah, body.currency-byn {
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: black;
+}
+body.currency-rub { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/rub.webp'); }
+body.currency-pln { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/pln.webp'); }
+body.currency-amd { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/amd.webp'); }
+body.currency-kzt { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/kzt.webp'); }
+body.currency-uah { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/uah.webp'); }
+body.currency-byn { background-image: linear-gradient(135deg, rgba(102, 126, 234, 0.5) 0%, rgba(64, 6, 122, 0.5) 100%), url('../img/byn.webp'); }
+body[data-theme="dark"].currency-rub { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/rub.webp'); }
+body[data-theme="dark"].currency-pln { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/pln.webp'); }
+body[data-theme="dark"].currency-amd { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/amd.webp'); }
+body[data-theme="dark"].currency-kzt { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/kzt.webp'); }
+body[data-theme="dark"].currency-uah { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/uah.webp'); }
+body[data-theme="dark"].currency-byn { background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%), url('../img/byn.webp'); }
+
+/* The neon sign above the currencies: a light tube on the light theme, a dark sign on the dark one */
+.new-currencies {
+    --nc-sign-bg: linear-gradient(135deg, #fff5fb 0%, #f7efff 100%);
+    --nc-sign-text: #c2187a;
+    --nc-sign-glow: 0 0 1px #fff, 0 0 6px rgba(236, 72, 153, 0.75), 0 0 14px rgba(236, 72, 153, 0.45), 0 0 26px rgba(168, 85, 247, 0.35);
+    --nc-tube: #ec4899;
+    --nc-tube-glow: 0 0 6px rgba(236, 72, 153, 0.55), 0 0 18px rgba(236, 72, 153, 0.3), inset 0 0 10px rgba(236, 72, 153, 0.18);
+    --nc-tube-dim: 0 0 3px rgba(236, 72, 153, 0.3), inset 0 0 4px rgba(236, 72, 153, 0.1);
+    --nc-chevron: #db2777;
+    --nc-panel-bg: rgba(255, 255, 255, 0.96);
+    --nc-panel-border: rgba(236, 72, 153, 0.4);
+    --nc-text: #1e293b;
+    --nc-muted: #64748b;
+    --nc-chip-border: rgba(168, 85, 247, 0.45);
+    --nc-chip-bg: #faf5ff;
+    --nc-on: #10b981;
+    --nc-on-glow: 0 0 8px rgba(16, 185, 129, 0.45);
+    --nc-on-bg: #ecfdf5;
+    --nc-track: #e9d5ff;
+    --nc-knob: #ffffff;
+    margin-bottom: 25px;
+}
+
+body[data-theme="dark"] .new-currencies {
+    --nc-sign-bg: #0d0a1f;
+    --nc-sign-text: #fff0fb;
+    --nc-sign-glow: 0 0 2px #fff, 0 0 6px #f472b6, 0 0 12px #f472b6, 0 0 24px #db2777, 0 0 40px #a855f7;
+    --nc-tube: #f472b6;
+    --nc-tube-glow: 0 0 6px rgba(244, 114, 182, 0.7), 0 0 18px rgba(244, 114, 182, 0.4), inset 0 0 10px rgba(244, 114, 182, 0.3);
+    --nc-tube-dim: 0 0 3px rgba(244, 114, 182, 0.35), inset 0 0 4px rgba(244, 114, 182, 0.15);
+    --nc-chevron: #f9a8d4;
+    --nc-panel-bg: rgba(13, 10, 31, 0.92);
+    --nc-panel-border: rgba(244, 114, 182, 0.45);
+    --nc-text: #e9e2f5;
+    --nc-muted: #a89bbf;
+    --nc-chip-border: rgba(168, 85, 247, 0.6);
+    --nc-chip-bg: transparent;
+    --nc-on: #22e8a0;
+    --nc-on-glow: 0 0 10px rgba(34, 232, 160, 0.5);
+    --nc-on-bg: rgba(34, 232, 160, 0.1);
+    --nc-track: #322a53;
+    --nc-knob: #e9e2f5;
+}
+
+.new-currencies-banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--nc-sign-bg);
+    border: 2px solid var(--nc-tube);
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: var(--nc-tube-glow);
+    animation: neon-box-flicker 6s infinite;
+    transition: transform 0.2s ease;
+}
+
+.new-currencies-banner:hover {
+    transform: translateY(-1px);
+}
+
+.new-currencies-banner:focus-visible {
+    outline: 2px solid var(--nc-on);
+    outline-offset: 3px;
+}
+
+.neon-sign {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    color: var(--nc-sign-text);
+    text-shadow: var(--nc-sign-glow);
+    animation: neon-flicker 6s infinite;
+}
+
+.new-currencies-chevron {
+    color: var(--nc-chevron);
+    transition: transform 0.3s ease;
+}
+
+.new-currencies.open .new-currencies-chevron {
+    transform: rotate(180deg);
+}
+
+/* A slight flicker: short dips now and then, the way a neon tube does */
+@keyframes neon-flicker {
+    0%, 17%, 19%, 21%, 23.5%, 61%, 63.5%, 100% { opacity: 1; }
+    18% { opacity: 0.45; }
+    20% { opacity: 0.85; }
+    22.5% { opacity: 0.55; }
+    62.5% { opacity: 0.7; }
+}
+
+@keyframes neon-box-flicker {
+    0%, 17%, 19%, 21%, 23.5%, 61%, 63.5%, 100% { box-shadow: var(--nc-tube-glow); }
+    18%, 22.5%, 62.5% { box-shadow: var(--nc-tube-dim); }
+}
+
+/* The section it opens */
+.new-currencies-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+}
+
+.new-currencies.open .new-currencies-panel {
+    grid-template-rows: 1fr;
+}
+
+.new-currencies-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.new-currencies-body {
+    margin-top: 10px;
+    padding: 14px 16px;
+    background: var(--nc-panel-bg);
+    border: 1px solid var(--nc-panel-border);
+    border-radius: 12px;
+    color: var(--nc-text);
+}
+
+.new-currencies-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-bottom: 12px;
+}
+
+.new-currencies-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #db2777 0%, #a855f7 100%);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 0 12px rgba(219, 39, 119, 0.35);
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.new-currencies-link:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.new-currencies-pick {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Each currency: a chip that turns it on or off. A grid of equal cells, so the chips and the placeholders after them
+   are all one size whatever their text and fonts (4 to a row, like the currency buttons, fewer on narrow screens) */
+.new-currencies-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 6px 8px;
+    margin: 8px 0 4px;
+}
+
+.nc-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid var(--nc-chip-border);
+    border-radius: 999px;
+    background: var(--nc-chip-bg);
+    color: var(--nc-text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.nc-chip::before {
+    content: '+';
+    width: 1em;
+    text-align: center;
+    color: var(--nc-muted);
+    font-weight: 700;
+}
+
+.nc-chip:hover {
+    border-color: var(--nc-tube);
+}
+
+.nc-chip:focus-visible {
+    outline: 2px solid var(--nc-on);
+    outline-offset: 2px;
+}
+
+.nc-chip.on {
+    border-color: var(--nc-on);
+    background: var(--nc-on-bg);
+    box-shadow: var(--nc-on-glow);
+}
+
+.nc-chip.on::before {
+    content: '✓';
+    color: var(--nc-on);
+}
+
+.new-currencies-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.88rem;
+    user-select: none;
+}
+
+.new-currencies-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.toggle-track {
+    position: relative;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--nc-track);
+    box-shadow: inset 0 0 0 1px var(--nc-chip-border);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--nc-knob);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.new-currencies-toggle input:checked + .toggle-track {
+    background: var(--nc-on);
+    box-shadow: var(--nc-on-glow);
+}
+
+.new-currencies-toggle input:checked + .toggle-track .toggle-knob {
+    transform: translateX(18px);
+}
+
+/* some of the six on: the knob halfway */
+.new-currencies-toggle input:indeterminate + .toggle-track {
+    background: color-mix(in srgb, var(--nc-on) 45%, var(--nc-track));
+}
+
+.new-currencies-toggle input:indeterminate + .toggle-track .toggle-knob {
+    transform: translateX(9px);
+}
+
+.new-currencies-toggle input:focus-visible + .toggle-track {
+    outline: 2px solid var(--nc-on);
+    outline-offset: 2px;
+}
+
+.new-currencies-note {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--nc-muted);
+}
+
+/* The mod's currencies among the others: a faint neon edge */
+.currency-btn-new:not(.active) {
+    border-color: rgba(236, 72, 153, 0.5);
+}
+
+.stock-table-new .currency-header {
+    box-shadow: inset -2px 0 0 rgba(236, 72, 153, 0.55);
+}
+
+/* The amount, and the number of variants narrow beside it, in one row */
+.form-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 25px;
+}
+
+.form-row > .form-group {
+    margin-bottom: 0;
+}
+
+.form-group-amount {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-group-variants {
+    flex: 0 0 110px;
+}
+
+.form-group-variants input {
+    text-align: center;
+}
+
+/* The order of the form: currencies, amount, variants, Calculate, and the stock (long) below the button */
+.btn + .stock-section {
+    margin-top: 25px;
+    margin-bottom: 0;
+}
+
+/* Rows of one height: a row of placeholders only (two to a row on a phone) is as tall as a row of buttons, whose flag
+   emoji make the first line taller */
+.currency-buttons {
+    grid-auto-rows: 1fr;
+}
+
+/* Room for more currencies, maybe later: dashed ghosts of a currency button and of a chip */
+.currency-placeholder {
+    padding: 12px 16px;
+    border: 2px dashed rgba(236, 72, 153, 0.35);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text-secondary);
+    opacity: 0.55;
+    cursor: default;
+    user-select: none;
+}
+
+.placeholder-mark {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.placeholder-code {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+}
+
+body[data-theme="dark"] .currency-placeholder {
+    border-color: rgba(244, 114, 182, 0.3);
+    opacity: 0.6;
+}
+
+.nc-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border: 1px dashed var(--nc-chip-border);
+    border-radius: 999px;
+    color: var(--nc-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+    cursor: default;
+    user-select: none;
+}
+
+/* Stock tables, "only selected" view: the selected currency's table open, the others folded into thin bars (flag,
+   symbol, code, their stock total, a chevron); a bar's click selects its currency */
+.currency-header-total,
+.currency-header-chevron {
+    display: none;
+}
+
+.stock-multi-currency.only-active .stock-tables-container {
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active) {
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active):hover {
+    border-color: var(--primary-color);
+    opacity: 1;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active) .table-container {
+    display: none;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active) .currency-header {
+    flex: 1;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 6px 12px;
+    border-right: none;
+    font-size: 0.85rem;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active) .currency-header-total {
+    display: inline;
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.stock-multi-currency.only-active .stock-table-wrapper:not(.active) .currency-header-chevron {
+    display: inline;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+/* the bar of a currency of the mod: its pink edge on the left */
+.stock-multi-currency.only-active .stock-table-new:not(.active) .currency-header {
+    box-shadow: inset 3px 0 0 rgba(236, 72, 153, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .neon-sign, .new-currencies-banner { animation: none; }
+    .new-currencies-panel, .new-currencies-chevron { transition: none; }
 }
