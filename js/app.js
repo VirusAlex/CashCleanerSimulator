@@ -12,12 +12,29 @@ const ROLL_SIZE = 20;
 const COIN_BLOCK_SIZE = 10;
 const INFINITY = 1000000000;
 
+// The game's own currencies, and those of the "More Currencies and Performance" mod: shown only when the player
+// turns them on (the "NEW CURRENCIES" panel), bills only (the mod adds no coins)
+const BASE_CURRENCIES = ['USD', 'EUR', 'JPY', 'GBP'];
+const MOD_CURRENCIES = ['RUB', 'UAH', 'BYN', 'PLN', 'AMD', 'KZT'];
+const MOD_URL = 'https://www.nexusmods.com/games/cashcleanersimulator/mods/201';
+
 // Currency denominations (banknotes)
 const CURRENCIES = {
     'USD': [100, 50, 20, 10],
     'EUR': [100, 50, 20],
     'JPY': [10000, 5000, 1000],
-    'GBP': [50, 20, 10, 5]
+    'GBP': [50, 20, 10, 5],
+    'RUB': [5000, 2000, 1000, 500, 200, 100, 50, 10, 5],
+    'PLN': [500, 200, 100, 50, 20, 10],
+    'AMD': [100000, 50000, 20000, 10000, 5000, 2000, 1000],
+    'KZT': [20000, 10000, 5000, 2000, 1000, 500, 200],
+    'UAH': [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1],
+    'BYN': [500, 200, 100, 50, 20, 10, 5]
+};
+
+const CURRENCY_FLAGS = {
+    'USD': '🇺🇸', 'EUR': '🇪🇺', 'JPY': '🇯🇵', 'GBP': '🇬🇧',
+    'RUB': '🇷🇺', 'PLN': '🇵🇱', 'AMD': '🇦🇲', 'KZT': '🇰🇿', 'UAH': '🇺🇦', 'BYN': '🇧🇾'
 };
 
 // Coin denominations per currency
@@ -41,16 +58,52 @@ const CURRENCY_SYMBOLS = {
     'USD': '$',
     'EUR': '€',
     'JPY': '¥',
-    'GBP': '£'
+    'GBP': '£',
+    'RUB': '₽',
+    'PLN': 'zł',
+    'AMD': '֏',
+    'KZT': '₸',
+    'UAH': '₴',
+    'BYN': '⃅' // the Belarusian ruble sign: no system font has it, css/style.css brings it (fonts/byn-sign-*.woff)
 };
+
+// Currencies whose symbol follows the amount (10 zł, 1000 ֏, 100 and the ruble sign), as written in those countries
+const CURRENCY_SUFFIX = { 'PLN': true, 'AMD': true, 'BYN': true };
+
+// An amount (already formatted) with its currency symbol, before or after it
+function withSymbol(currency, text) {
+    const symbol = CURRENCY_SYMBOLS[currency] || currency;
+    return CURRENCY_SUFFIX[currency] ? `${text} ${symbol}` : `${symbol}${text}`;
+}
 
 // Denomination colors (per currency, banknotes)
 const DENOM_COLORS = {
     'USD': { 100: '#fbbf24', 50: '#f97316', 20: '#3b82f6', 10: '#10b981' },
     'EUR': { 100: '#fbbf24', 50: '#f97316', 20: '#3b82f6' },
     'JPY': { 10000: '#fbbf24', 5000: '#f97316', 1000: '#10b981' },
-    'GBP': { 50: '#ef4444', 20: '#3b82f6', 10: '#10b981', 5: '#8b5cf6' }
+    'GBP': { 50: '#ef4444', 20: '#3b82f6', 10: '#10b981', 5: '#8b5cf6' },
+    // the mod's currencies: the colors of their pack bands in the game
+    'RUB': { 5000: '#c53f35', 2000: '#086ebb', 1000: '#00695a', 500: '#925c98', 200: '#8bb600', 100: '#c38a6a', 50: '#7099c4', 10: '#876d08', 5: '#009c6f' },
+    'PLN': { 500: '#7c7482', 200: '#b28000', 100: '#3e8133', 50: '#4850aa', 20: '#9a3382', 10: '#88401e' },
+    'AMD': { 100000: '#005585', 50000: '#ca9d24', 20000: '#4fb68b', 10000: '#76399f', 5000: '#e56861', 2000: '#97555d', 1000: '#3f8074' },
+    'KZT': { 20000: '#7b2f4a', 10000: '#6a6dcd', 5000: '#a85400', 2000: '#759b34', 1000: '#ef9964', 500: '#84b6e7', 200: '#0b98a6' },
+    'UAH': { 2000: '#316c89', 1000: '#8e7ab2', 500: '#bb9ca4', 200: '#ba488f', 100: '#775f42', 50: '#774a7c', 20: '#738f69', 10: '#a62d3c', 5: '#038ecf', 2: '#ba6b4d', 1: '#a2b466' },
+    'BYN': { 500: '#904e75', 200: '#5d5487', 100: '#697b7d', 50: '#648148', 20: '#ab493d', 10: '#416a91', 5: '#ad6e27' }
 };
+
+// Badge classes for the band colors of the mod's currencies (the game's six colors have their own in style.css);
+// many bands are dark, so the text on them is white, dark only on the light ones
+(function addModDenomColorClasses() {
+    const rules = new Set();
+    MOD_CURRENCIES.forEach(cur => Object.values(DENOM_COLORS[cur]).forEach(hex => {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+        const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
+        rules.add(`.denom-c-${hex.slice(1)} { background-color: ${hex}; color: ${light ? '#1e293b' : '#fff'}; }`);
+    }));
+    const style = document.createElement('style');
+    style.textContent = [...rules].join('\n');
+    document.head.appendChild(style);
+})();
 
 // Denomination colors (per currency, coins)
 const COIN_DENOM_COLORS = {
@@ -83,19 +136,17 @@ function getCurrentBlockSize() {
 // Format coin denomination for display (e.g. 0.50 -> "0.50", not "0.5")
 function formatDenom(denom, currency) {
     const cur = currency || currentCurrency;
-    const symbol = CURRENCY_SYMBOLS[cur] || cur;
     if (assetType === 'coins' && cur !== 'JPY') {
         // Format with 2 decimal places for fractional coins
         if (denom < 1) {
-            return `${symbol}${denom.toFixed(2)}`;
+            return withSymbol(cur, denom.toFixed(2));
         }
     }
-    return `${symbol}${denom}`;
+    return withSymbol(cur, denom);
 }
 
 // Format large currency amounts compactly: 1500000 -> "1.5M", 75000 -> "75K"
 function formatCompactAmount(value, currency) {
-    const symbol = CURRENCY_SYMBOLS[currency] || '';
     if (value === 0) return '';
     const abs = Math.abs(value);
     let formatted;
@@ -108,15 +159,14 @@ function formatCompactAmount(value, currency) {
     } else {
         formatted = value.toLocaleString();
     }
-    return symbol + formatted;
+    return CURRENCY_SYMBOLS[currency] ? withSymbol(currency, formatted) : formatted;
 }
 
 // Recalculate and display stock subtotals per denomination and currency total
 function updateStockSubtotals() {
     const bundleSize = getCurrentBundleSize();
-    const currencies = ['USD', 'EUR', 'JPY', 'GBP'];
 
-    currencies.forEach(currency => {
+    visibleCurrencies().forEach(currency => {
         let currencyTotal = 0;
         let hasAnyValue = false;
 
@@ -143,10 +193,13 @@ function updateStockSubtotals() {
 
         const labelCell = document.querySelector(`.stock-total-label[data-currency="${currency}"]`);
         const symbol = CURRENCY_SYMBOLS[currency] || '';
-        const totalText = hasAnyValue ? symbol + currencyTotal.toLocaleString() : '';
+        const totalText = hasAnyValue ? withSymbol(currency, currencyTotal.toLocaleString()) : '';
         if (labelCell) {
             labelCell.textContent = hasAnyValue ? totalText : symbol;
         }
+        // the same total on the table's folded bar
+        const headerTotal = document.querySelector(`.currency-header-total[data-currency="${currency}"]`);
+        if (headerTotal) headerTotal.textContent = totalText;
     });
 }
 
@@ -168,6 +221,20 @@ let stockMode = 'bills'; // 'bundles' or 'bills'
 let denominationOrder = 'high-to-low'; // 'high-to-low' or 'low-to-high'
 let assetType = 'bills'; // 'bills' or 'coins'
 let blockLayout = 'grouped'; // 'grouped' or 'sequential'
+let modCurrenciesOn = new Set(); // the mod's currencies the player added to the calculator, each on its own
+let stockView = 'all'; // stock tables: 'all' currencies, or only the 'selected' one
+
+// Currencies shown now: the game's, plus the mod's ones turned on (they have bills only)
+function visibleCurrencies() {
+    const list = [...BASE_CURRENCIES];
+    if (assetType !== 'coins') list.push(...MOD_CURRENCIES.filter(code => modCurrenciesOn.has(code)));
+    return list;
+}
+
+// A selected currency that is not shown (the mod's, turned off or in coins) falls back to the dollar
+function ensureVisibleCurrency() {
+    if (!visibleCurrencies().includes(currentCurrency)) currentCurrency = 'USD';
+}
 
 // Calculation control
 let stopCalculationRequested = false;
@@ -240,6 +307,14 @@ function applyLanguage(lang) {
         themeBtn.title = t(currentTheme === 'dark' ? 'themeLight' : 'themeDark');
     }
 
+    // Titles of the stock view switch
+    applyStockView();
+
+    // Titles (tooltips) given by key
+    document.querySelectorAll('[data-i18n-title]').forEach(element => {
+        element.title = t(element.dataset.i18nTitle);
+    });
+
     // Re-render last results if they exist
     if (lastResults) {
         displayResults(lastResults);
@@ -265,7 +340,9 @@ function saveSettings() {
         language: currentLang,
         assetType: assetType,
         blockLayout: blockLayout,
-        theme: currentTheme
+        theme: currentTheme,
+        modCurrencies: [...modCurrenciesOn],
+        stockView: stockView
     };
     localStorage.setItem('cash-cleaner-settings', JSON.stringify(settings));
 }
@@ -282,6 +359,10 @@ function loadSettings() {
             denominationOrder = settings.denominationOrder || 'high-to-low';
             assetType = settings.assetType || 'bills';
             blockLayout = settings.blockLayout || 'grouped';
+            const savedMod = Array.isArray(settings.modCurrencies) ? settings.modCurrencies : [];
+            modCurrenciesOn = new Set(savedMod.filter(code => MOD_CURRENCIES.includes(code)));
+            stockView = settings.stockView === 'selected' ? 'selected' : 'all';
+            ensureVisibleCurrency();
             if (settings.language) {
                 currentLang = settings.language;
             }
@@ -306,7 +387,8 @@ function getCurrencyFromCheckbox(checkbox) {
             console.warn('No table wrapper found for checkbox', checkbox);
             return 'USD';
         }
-        
+        if (tableWrapper.dataset.currency) return tableWrapper.dataset.currency;
+
         const currencyHeader = tableWrapper.querySelector('.currency-header');
         if (!currencyHeader) {
             console.warn('No currency header found in table wrapper', tableWrapper);
@@ -345,9 +427,15 @@ function saveStockData() {
         if (!allStockData.bills) allStockData.bills = { data: {}, enabled: {} };
         
         const currentModeData = allStockData[stockMode];
-        
+
+        // Entries of currencies without a table now (the mod's ones, turned off) are kept as they are
+        const rendered = new Set([...document.querySelectorAll('#stockMultiCurrency .stock-table-wrapper')]
+            .map(wrapper => wrapper.dataset.currency));
+        const hiddenOnly = entries => Object.fromEntries(Object.entries(entries || {})
+            .filter(([key]) => !rendered.has(key.split('_')[0])));
+
         // Save stock quantities for current mode
-        currentModeData.data = {};
+        currentModeData.data = hiddenOnly(currentModeData.data);
         document.querySelectorAll('#stockMultiCurrency input[type="number"]').forEach(input => {
         const denom = input.dataset.denom;
             const currency = input.dataset.currency;
@@ -359,7 +447,7 @@ function saveStockData() {
         });
         
         // Save enabled states per currency
-        currentModeData.enabled = {};
+        currentModeData.enabled = hiddenOnly(currentModeData.enabled);
         document.querySelectorAll('#stockMultiCurrency input[type="checkbox"]').forEach(input => {
             const denom = input.dataset.denom;
             // Find which currency this checkbox belongs to
@@ -566,17 +654,23 @@ function createMultiCurrencyTable() {
     tablesContainer.className = 'stock-tables-container';
     
     // Create tables for each currency
-    ['USD', 'EUR', 'JPY', 'GBP'].forEach(currency => {
+    visibleCurrencies().forEach(currency => {
         const tableWrapper = document.createElement('div');
         tableWrapper.className = 'stock-table-wrapper';
+        if (MOD_CURRENCIES.includes(currency)) tableWrapper.classList.add('stock-table-new');
+        // marked at once: some callers rebuild the tables without updateCurrencyButtons (a language switch), and with
+        // only the selected currency's table shown, an unmarked set would hide them all
+        tableWrapper.classList.toggle('active', currency === currentCurrency);
         tableWrapper.dataset.currency = currency;
-        
+
         // Currency header
         const currencyHeader = document.createElement('div');
         currencyHeader.className = 'currency-header';
-        const flagMap = { 'USD': '🇺🇸', 'EUR': '🇪🇺', 'JPY': '🇯🇵', 'GBP': '🇬🇧' };
-        const flag = flagMap[currency] || '🏳️';
-        currencyHeader.innerHTML = `${flag} ${CURRENCY_SYMBOLS[currency]} ${currency}`;
+        const flag = CURRENCY_FLAGS[currency] || '🏳️';
+        // the total and the chevron show only when the table is folded into a bar (the "only selected" stock view)
+        currencyHeader.innerHTML = `<span class="currency-header-name">${flag} ${CURRENCY_SYMBOLS[currency]} ${currency}</span>`
+            + `<span class="currency-header-total" data-currency="${currency}"></span>`
+            + `<i class="fas fa-chevron-down currency-header-chevron" aria-hidden="true"></i>`;
         
         // Create table container
         const tableContainer = document.createElement('div');
@@ -702,21 +796,20 @@ function createCurrencyButtons() {
     const container = document.getElementById('currencyButtons');
     container.innerHTML = '';
     
-    const currencies = [
-        { code: 'USD', flag: '🇺🇸' },
-        { code: 'EUR', flag: '🇪🇺' },
-        { code: 'JPY', flag: '🇯🇵' },
-        { code: 'GBP', flag: '🇬🇧' }
-    ];
-    
+    const currencies = visibleCurrencies().map(code => ({ code, flag: CURRENCY_FLAGS[code] || '🏳️' }));
+
     currencies.forEach(currency => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'currency-btn';
+        if (MOD_CURRENCIES.includes(currency.code)) button.classList.add('currency-btn-new');
         button.dataset.currency = currency.code;
+        // a button takes the browser's font, which has no Belarusian ruble sign: that one comes in its own font
+        const sign = currency.code === 'BYN'
+            ? `<span class="byn-sign">${CURRENCY_SYMBOLS.BYN}</span>` : CURRENCY_SYMBOLS[currency.code];
         button.innerHTML = `
             <span class="currency-flag">${currency.flag}</span>
-            <span class="currency-code">${CURRENCY_SYMBOLS[currency.code]} ${currency.code}</span>
+            <span class="currency-code">${sign} ${currency.code}</span>
         `;
         container.appendChild(button);
         
@@ -729,6 +822,20 @@ function createCurrencyButtons() {
             track('select_currency', { currency: currency.code });
         });
     });
+
+    // With the mod's currencies shown, the empty cells of the last row (4 to a row) hint that more may come
+    if (currencies.some(currency => MOD_CURRENCIES.includes(currency.code))) {
+        const empty = (4 - currencies.length % 4) % 4;
+        for (let i = 0; i < empty; i++) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'currency-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.dataset.i18nTitle = 'moreCurrenciesLater';
+            placeholder.title = t('moreCurrenciesLater');
+            placeholder.innerHTML = '<span class="placeholder-mark">?</span><span class="placeholder-code">???</span>';
+            container.appendChild(placeholder);
+        }
+    }
 }
 
 // Update currency buttons display
@@ -765,7 +872,13 @@ function updateCurrencyButtons() {
                 'USD': '85000',
                 'EUR': '75000',
                 'JPY': '8500000',
-                'GBP': '50000'
+                'GBP': '50000',
+                'RUB': '1500000',
+                'PLN': '60000',
+                'AMD': '6000000',
+                'KZT': '6000000',
+                'UAH': '600000',
+                'BYN': '60000'
             };
             amountField.placeholder = examples[currentCurrency] || '85000';
             amountField.step = '1';
@@ -776,7 +889,8 @@ function updateCurrencyButtons() {
 // Update background based on currency and asset type
 function updateCurrencyBackground() {
     // Remove all currency classes
-    document.body.classList.remove('currency-usd', 'currency-eur', 'currency-jpy', 'currency-gbp');
+    [...document.body.classList].filter(c => c.startsWith('currency-'))
+        .forEach(c => document.body.classList.remove(c));
 
     // Add current currency class
     document.body.classList.add(`currency-${currentCurrency.toLowerCase()}`);
@@ -799,8 +913,7 @@ function formatNumber(num) {
 
 // Format currency with symbol
 function formatCurrency(amount, currency) {
-    const symbol = CURRENCY_SYMBOLS[currency] || currency;
-    return `${symbol}${formatNumber(amount)}`;
+    return withSymbol(currency, formatNumber(amount));
 }
 
 // Get denomination color class
@@ -816,7 +929,7 @@ const COLOR_TO_NAME = {
 function getDenomClass(denom, currency) {
     const hex = getDenomColor(denom, currency);
     const name = COLOR_TO_NAME[hex];
-    return name ? `denom-${name}` : '';
+    return name ? `denom-${name}` : `denom-c-${hex.slice(1)}`;
 }
 
 // Render a single variant (for progressive display)
@@ -1651,6 +1764,9 @@ document.addEventListener('click', (e) => {
         assetType = btn.dataset.asset;
         updateAssetTypeButtons();
         track('switch_asset_type', { type: assetType });
+        // the mod's currencies have no coins: their buttons go away in coins (and a selected one falls back to USD)
+        ensureVisibleCurrency();
+        createCurrencyButtons();
         updateCurrencyButtons(); // Update placeholder and step for amount field
         updateCurrencyBackground(); // Update background for bills/coins
         updateStockInputs();
@@ -2856,14 +2972,16 @@ document.getElementById('clearResultsBtn').addEventListener('click', () => {
 });
 
 // ===== Guided Tour =====
+// in the order of the page, top to bottom: the new currencies, the currency, the amount, Calculate, then the stock
 const TOUR_STEPS = [
-    { target: '.amount-input-container', text: 'tourStep1' },
+    { target: '#newCurrenciesBanner', text: 'tourStepNewCurrencies' },
     { target: '#currencyButtons', text: 'tourStep2' },
+    { target: '.amount-input-container', text: 'tourStep1' },
+    { target: '#calculateBtn', text: 'tourStep7' },
     { target: '#assetTypeSwitch', text: 'tourStep3' },
     { target: '#stockModeSwitch', text: 'tourStep4' },
     { target: '#stockMultiCurrency', text: 'tourStep5', position: 'top' },
     { target: '.enabled-cell', text: 'tourStep6' },
-    { target: '#calculateBtn', text: 'tourStep7' },
     { target: '.results-panel', text: 'tourStep8' },
     { target: '#themeToggleBtn', text: 'tourStep9' },
 ];
@@ -3170,8 +3288,110 @@ window.addEventListener('scroll', () => {
     }
 }, true);
 
+// ====================================================================
+// NEW CURRENCIES (the "More Currencies and Performance" mod)
+// ====================================================================
+
+function updateNewCurrenciesPanel() {
+    document.querySelectorAll('#newCurrenciesList .nc-chip').forEach(chip => {
+        const on = modCurrenciesOn.has(chip.dataset.currency);
+        chip.classList.toggle('on', on);
+        chip.setAttribute('aria-pressed', String(on));
+    });
+    const toggle = document.getElementById('newCurrenciesToggle');
+    if (toggle) {
+        toggle.checked = modCurrenciesOn.size === MOD_CURRENCIES.length;
+        toggle.indeterminate = modCurrenciesOn.size > 0 && modCurrenciesOn.size < MOD_CURRENCIES.length;
+    }
+    const box = document.getElementById('newCurrencies');
+    if (box) box.classList.toggle('enabled', modCurrenciesOn.size > 0);
+}
+
+// Set which of the mod's currencies are in the calculator: buttons, stock tables, the selected currency
+function setModCurrencies(codes) {
+    saveStockData(); // what is typed in the tables shown now, before they are rebuilt
+    modCurrenciesOn = new Set(codes);
+    ensureVisibleCurrency();
+    createCurrencyButtons();
+    updateStockInputs();
+    updateCurrencyButtons();
+    updateCurrencyBackground();
+    updateNewCurrenciesPanel();
+    saveSettings();
+}
+
+// Stock tables: all currencies, or only the selected one (with many currencies the page gets long)
+function applyStockView() {
+    const container = document.getElementById('stockMultiCurrency');
+    if (container) container.classList.toggle('only-active', stockView === 'selected');
+    document.querySelectorAll('#stockViewSwitch .order-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === stockView);
+        btn.title = t(btn.dataset.view === 'all' ? 'stockViewAll' : 'stockViewSelected');
+    });
+}
+
+(function initNewCurrencies() {
+    const box = document.getElementById('newCurrencies');
+    const banner = document.getElementById('newCurrenciesBanner');
+    const panel = document.getElementById('newCurrenciesPanel');
+    const link = document.getElementById('newCurrenciesLink');
+    if (!box || !banner || !panel) return;
+    if (link) {
+        link.href = MOD_URL;
+        link.addEventListener('click', () => track('new_currencies_mod_link'));
+    }
+    banner.addEventListener('click', () => {
+        const open = !box.classList.contains('open');
+        box.classList.toggle('open', open);
+        banner.setAttribute('aria-expanded', String(open));
+        panel.setAttribute('aria-hidden', String(!open));
+        if (open) track('open_new_currencies');
+    });
+    // each currency on its own
+    document.querySelectorAll('#newCurrenciesList .nc-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const code = chip.dataset.currency;
+            const next = new Set(modCurrenciesOn);
+            const on = !next.has(code);
+            if (on) next.add(code); else next.delete(code);
+            setModCurrencies(MOD_CURRENCIES.filter(c => next.has(c)));
+            // the currency just added becomes the selected one, so its table and background show at once
+            if (on && assetType !== 'coins') {
+                document.querySelector(`.currency-btn[data-currency="${code}"]`)?.click();
+            }
+            track('toggle_new_currency', { currency: code, enabled: on });
+        });
+    });
+    // all six at once
+    const toggle = document.getElementById('newCurrenciesToggle');
+    if (toggle) toggle.addEventListener('change', e => {
+        setModCurrencies(e.target.checked ? MOD_CURRENCIES : []);
+        track('toggle_new_currencies', { enabled: e.target.checked });
+    });
+    // "only selected" stock view: a folded table's bar selects its currency (the same as its currency button), so its
+    // table opens and the one open before folds
+    const stock = document.getElementById('stockMultiCurrency');
+    if (stock) stock.addEventListener('click', e => {
+        if (!stock.classList.contains('only-active')) return;
+        const wrapper = e.target.closest('.stock-table-wrapper');
+        if (!wrapper || wrapper.classList.contains('active') || !e.target.closest('.currency-header')) return;
+        document.querySelector(`.currency-btn[data-currency="${wrapper.dataset.currency}"]`)?.click();
+    });
+    // stock tables: all or only the selected currency
+    document.querySelectorAll('#stockViewSwitch .order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            stockView = btn.dataset.view;
+            applyStockView();
+            saveSettings();
+            track('switch_stock_view', { view: stockView });
+        });
+    });
+})();
+
 // Initialize
 initLanguage();
+updateNewCurrenciesPanel();
+applyStockView();
 createCurrencyButtons();
 updateCurrencyButtons();
 updateCurrencyBackground();

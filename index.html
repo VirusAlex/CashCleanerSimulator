@@ -63,16 +63,40 @@
                 <h2><i class="fas fa-sliders-h"></i> <span data-i18n="orderParams">Order Parameters</span></h2>
                 
                 <form id="calculatorForm">
-                    <div class="form-group">
-                        <label for="amount">
-                            <span data-i18n="orderAmount">Order Amount</span>
-                            <span class="help-hint" data-hint-i18n="amountTooltip" data-hint-target=".amount-input-container">
-                                <i class="fas fa-circle-question"></i>
-                            </span>
-                        </label>
-                        <div class="amount-input-container">
-                            <div class="currency-indicator" id="currencyIndicator">$</div>
-                            <input type="number" id="amount" step="1" min="1" placeholder="85000" required>
+                    <!-- The mod's currencies: a flickering neon sign that opens the section -->
+                    <div class="new-currencies" id="newCurrencies">
+                        <button type="button" class="new-currencies-banner" id="newCurrenciesBanner"
+                                aria-expanded="false" aria-controls="newCurrenciesPanel">
+                            <span class="neon-sign">NEW CURRENCIES !!!</span>
+                            <i class="fas fa-chevron-down new-currencies-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="new-currencies-panel" id="newCurrenciesPanel" aria-hidden="true">
+                            <div class="new-currencies-inner"><div class="new-currencies-body">
+                                <p class="new-currencies-text" data-i18n="newCurrenciesText">Six new currencies from the More Currencies and Performance mod: their own banknotes, story chains and endless orders in the game.</p>
+                                <a class="new-currencies-link" id="newCurrenciesLink" target="_blank" rel="noopener"
+                                   href="https://www.nexusmods.com/games/cashcleanersimulator/mods/201">
+                                    <i class="fas fa-download" aria-hidden="true"></i>
+                                    <span data-i18n="newCurrenciesLink">Get the mod on Nexus Mods</span>
+                                </a>
+                                <p class="new-currencies-pick" data-i18n="newCurrenciesPick">Click a currency to add it to the calculator:</p>
+                                <div class="new-currencies-list" id="newCurrenciesList">
+                                    <button type="button" class="nc-chip" data-currency="RUB" aria-pressed="false">🇷🇺 ₽ RUB</button>
+                                    <button type="button" class="nc-chip" data-currency="UAH" aria-pressed="false">🇺🇦 ₴ UAH</button>
+                                    <button type="button" class="nc-chip" data-currency="BYN" aria-pressed="false">🇧🇾 &#x20C5; BYN</button>
+                                    <button type="button" class="nc-chip" data-currency="PLN" aria-pressed="false">🇵🇱 zł PLN</button>
+                                    <button type="button" class="nc-chip" data-currency="AMD" aria-pressed="false">🇦🇲 ֏ AMD</button>
+                                    <button type="button" class="nc-chip" data-currency="KZT" aria-pressed="false">🇰🇿 ₸ KZT</button>
+                                    <!-- room for a couple more currencies, maybe later -->
+                                    <span class="nc-placeholder" aria-hidden="true" data-i18n-title="moreCurrenciesLater" title="More currencies may come later">? ???</span>
+                                    <span class="nc-placeholder" aria-hidden="true" data-i18n-title="moreCurrenciesLater" title="More currencies may come later">? ???</span>
+                                </div>
+                                <label class="new-currencies-toggle">
+                                    <input type="checkbox" id="newCurrenciesToggle">
+                                    <span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span>
+                                    <span data-i18n="newCurrenciesToggle">All six at once</span>
+                                </label>
+                                <p class="new-currencies-note" data-i18n="newCurrenciesNote">Bills only: the mod adds no coins.</p>
+                            </div></div>
                         </div>
                     </div>
 
@@ -87,6 +111,37 @@
                             <!-- Currency buttons will be populated by JavaScript -->
                         </div>
                     </div>
+
+                    <!-- the amount and, narrow beside it, the number of variants (rarely changed) -->
+                    <div class="form-row">
+                    <div class="form-group form-group-amount">
+                        <label for="amount">
+                            <span data-i18n="orderAmount">Order Amount</span>
+                            <span class="help-hint" data-hint-i18n="amountTooltip" data-hint-target=".amount-input-container">
+                                <i class="fas fa-circle-question"></i>
+                            </span>
+                        </label>
+                        <div class="amount-input-container">
+                            <div class="currency-indicator" id="currencyIndicator">$</div>
+                            <input type="number" id="amount" step="1" min="1" placeholder="85000" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group-variants">
+                        <label for="maxVariants">
+                            <span data-i18n="variantsShort">Variants</span>
+                            <span class="help-hint" data-hint-i18n="variantsTooltip" data-hint-target="#maxVariants">
+                                <i class="fas fa-circle-question"></i>
+                            </span>
+                        </label>
+                        <input type="number" id="maxVariants" min="1" max="100" value="10">
+                    </div>
+                    </div>
+
+                    <button type="submit" class="btn" id="calculateBtn">
+                        <i class="fas fa-calculator"></i>
+                        <span data-i18n="calculateBtn">Calculate</span>
+                    </button>
 
                     <div class="stock-section">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
@@ -122,6 +177,14 @@
                                             <i class="fas fa-arrow-up-short-wide"></i>
                                         </button>
                                     </div>
+                                    <div class="display-order-switch" id="stockViewSwitch">
+                                        <button type="button" class="order-btn active" data-view="all" title="All currency tables">
+                                            <i class="fas fa-table-cells"></i>
+                                        </button>
+                                        <button type="button" class="order-btn" data-view="selected" title="Only the selected currency">
+                                            <i class="fas fa-crosshairs"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -129,21 +192,6 @@
                             <!-- Multi-currency stock table will be populated by JavaScript -->
                         </div>
                     </div>
-
-                    <div class="form-group">
-                        <label for="maxVariants">
-                            <span data-i18n="variantsCount">Number of Variants</span>
-                            <span class="help-hint" data-hint-i18n="variantsTooltip" data-hint-target="#maxVariants">
-                                <i class="fas fa-circle-question"></i>
-                            </span>
-                        </label>
-                        <input type="number" id="maxVariants" min="1" max="100" value="10">
-                    </div>
-
-                    <button type="submit" class="btn" id="calculateBtn">
-                        <i class="fas fa-calculator"></i>
-                        <span data-i18n="calculateBtn">Calculate</span>
-                    </button>
                 </form>
             </div>
 
